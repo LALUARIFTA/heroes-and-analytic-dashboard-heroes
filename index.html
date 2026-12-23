@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Heroes is a responsive commerce dashboard template with sales analytics and interactive demo records." />
+  <title>Heroes — Commerce &amp; Analytics Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="./src/assets/logo.svg" />
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body class="bg-canvas text-slate-800 font-sans antialiased selection:bg-primary-100 selection:text-primary-700 overflow-hidden">
+
+  <!-- App Shell: Independent Scrolling Layout -->
+  <div class="flex h-dvh w-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileSidebarBackdrop" data-action="close-sidebar" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar (72px Desktop 1:1 Match) -->
+    <aside id="sidebar" class="invisible lg:visible fixed lg:static inset-y-0 left-0 z-50 w-[76px] bg-white border-r border-slate-200/80 flex flex-col items-center py-5 shrink-0 transition-transform duration-200 -translate-x-full lg:translate-x-0 overflow-y-auto overflow-x-visible">
+      <!-- Brand Logo (Heroes Custom SVG Wave Bars) -->
+      <button data-action="navigate" data-value="dashboard" title="Heroes Dashboard" class="mb-7 flex items-center justify-center w-11 h-11 rounded-xl hover:bg-primary-50 transition-colors">
+        <img src="./src/assets/logo.svg" width="30" height="30" alt="" />
+      </button>
+
+      <!-- Navigation Icons (8 Menus matching screenshot 1:1) -->
+      <nav id="sidebarNav" aria-label="Dashboard sections" class="flex flex-col items-center gap-3 w-full px-3 flex-1">
+        <!-- Rendered dynamically by JS -->
+      </nav>
+
+      <!-- Bottom Quick Reset / Help -->
+      <div class="mt-auto pt-4 flex flex-col items-center gap-2">
+        <button data-action="reset-demo" title="Reset Default Data" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-[18px] h-[18px]"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Column: Sticky Topbar + Scrollable Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
+
+      <!-- Sticky Topbar (72px height) -->
+      <header class="sticky top-0 z-30 h-[72px] bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-7 flex items-center justify-between gap-4 shrink-0">
+        <!-- Left: Mobile Hamburger + Greeting -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button data-action="open-sidebar" id="sidebarToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <p id="topbarSubtitle" class="text-[11px] font-medium text-slate-400 leading-tight">Welcome,</p>
+            <h1 id="topbarTitle" class="text-[17px] sm:text-[18px] font-display font-bold text-slate-900 truncate leading-snug">Dashboard</h1>
+          </div>
+        </div>
+
+        <!-- Right: Global Search + Notification Bell + Profile Dropdown -->
+        <div class="flex items-center gap-3">
+          <!-- Global Search -->
+          <div class="relative hidden md:block w-60 lg:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Search orders, products..."
+              data-input="global-search" aria-label="Search orders or current table"
+              class="w-full h-10 pl-10 pr-4 text-sm bg-white border border-slate-200 rounded-xl text-slate-700 placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            />
+          </div>
+
+          <!-- Notification Bell Dropdown -->
+          <div class="md:relative" id="notifWrapper">
+            <button data-action="toggle-panel" aria-controls="notifPanel" aria-expanded="false" aria-label="Notifications" class="relative w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 flex items-center justify-center text-slate-600 transition-colors">
+              <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+              <span id="notifDot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+            </button>
+            <div id="notifPanel" class="hidden absolute top-full right-4 md:right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-tooltip border border-slate-200/80 z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <span class="font-semibold text-sm text-slate-800">Notifications</span>
+                <button data-action="read-all" class="text-xs font-medium text-primary-600 hover:text-primary-700">Mark all read</button>
+              </div>
+              <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="relative" id="profileWrapper">
+            <button data-action="toggle-panel" aria-controls="profilePanel" aria-expanded="false" aria-label="Account options" class="relative flex items-center gap-2 rounded-full ring-2 ring-transparent hover:ring-primary-200 transition-all">
+              <img
+                id="profileAvatar"
+                data-image-fallback="avatar"
+                alt=""
+                class="w-10 h-10 rounded-full object-cover border border-slate-200"
+              />
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+            </button>
+            <div id="profilePanel" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-tooltip border border-slate-200/80 z-50 py-2">
+              <div class="px-4 py-2.5 border-b border-slate-100">
+                <p class="text-sm font-semibold text-slate-800" id="profileName"></p>
+                <p class="text-xs text-slate-400" id="profileStore"></p>
+              </div>
+              <button data-action="navigate" data-value="settings" class="w-full px-4 py-2 text-left text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2.5">
+                <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i> Workspace Settings
+              </button>
+              <button data-action="navigate" data-value="analytics" class="w-full px-4 py-2 text-left text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2.5">
+                <i data-lucide="chart-no-axes-column-increasing" class="w-4 h-4 text-slate-400"></i> Performance Reports
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button data-action="reset-demo" class="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Demo Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Main Content Container -->
+      <main id="mainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7 space-y-6">
+        <noscript>Enable JavaScript to use the interactive dashboard.</noscript>
+      </main>
+    </div>
+  </div>
+
+  <!-- Universal CRUD Modal -->
+  <div id="crudModal" role="dialog" aria-modal="true" aria-labelledby="crudModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div data-action="close-record" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-enter">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="crudModalTitle" class="text-base font-display font-bold text-slate-900">Add Record</h3>
+        <button data-action="close-record" aria-label="Close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="crudForm" data-submit="record" class="p-6 overflow-y-auto space-y-4">
+        <div id="crudFormFields" class="space-y-4"></div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" data-action="close-record" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Cancel</button>
+          <button type="submit" id="crudSubmitBtn" class="px-5 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-sm transition-colors">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Slide-Over Drawer -->
+  <div id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="detailDrawerTitle" class="fixed inset-0 z-50 hidden justify-end">
+    <div data-action="close-detail" class="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"></div>
+    <div class="relative bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col animate-enter">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="detailDrawerTitle" class="text-base font-display font-bold text-slate-900">Record Details</h3>
+        <button data-action="close-detail" aria-label="Close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailDrawerBody" class="p-6 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div data-action="close-confirm" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 animate-enter">
+      <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirmTitle" class="text-base font-display font-bold text-slate-900">Delete Item?</h3>
+      <p id="confirmMessage" class="text-sm text-slate-500 mt-1.5">This action cannot be undone and will immediately update dashboard statistics.</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button data-action="close-confirm" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+        <button id="confirmActionBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 pointer-events-none"></div>
+</body>
+</html>
