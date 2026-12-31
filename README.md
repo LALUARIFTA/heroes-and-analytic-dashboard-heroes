@@ -1,5 +1,7 @@
 # Heroes Commerce & Analytics Dashboard
 
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+
 Template frontend dashboard toko yang responsif. Bisa dijalankan sebagai website statis tanpa backend, login, atau API key.
 
 [**Buka demo**](https://laluarifta.github.io/heroes-and-analytic-dashboard-heroes/) · [Gunakan template](https://github.com/LALUARIFTA/heroes-and-analytic-dashboard-heroes/generate)
